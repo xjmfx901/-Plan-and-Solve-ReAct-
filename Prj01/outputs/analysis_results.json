@@ -1,0 +1,359 @@
+[
+  {
+    "task_id": "T1",
+    "status": "success",
+    "findings": [
+      "原始数据 183 行 8 列，质量诊断：缺失 17 个（sales_amount 9 个/4.92%、profit 5 个/2.73%、customer_age 3 个/1.64%），重复行 3 行（索引 153/164/175），IQR 异常 25 个（sales_amount 8 个，上界 12212.85；profit 17 个，上界 1878.25），无常量列、无疑似类型问题。",
+      "清洗动作：删除 3 条重复订单行（183→180 行）；缺失按数值列中位数填补（sales_amount=3192.09、profit=472.80、customer_age=41.00）；date 转换为 datetime；sales_amount 异常值截断至 [-4117.60, 11658.83]（10 个）、profit 截断至 [-727.87, 1866.01]（17 个）；清洗后剩余缺失为 0。",
+      "清洗后关键列分布：sales_amount 均值 4188.34、中位数 3192.09、标准差 3233.78、范围 137.46~11658.83（最大值由截断下压，右偏程度减弱）；profit 均值 651.13、中位数 472.80、标准差 556.83、范围 11.85~1866.02（原负值极端值被截断，最小值变为正值，负利润记录实质被压至边界附近）；customer_age 均值 41.09、中位数 41、范围 18~64。",
+      "date 覆盖 2024-01-09 至 2024-12-29，可支撑 2024 年全年时间序列分析；清洗后数据集可直接用于区域趋势、品类贡献与利润关系分析。"
+    ],
+    "metrics": {
+      "rows_before": 183,
+      "rows_after": 180,
+      "columns": 8,
+      "duplicates_removed": 3,
+      "missing_before": {
+        "sales_amount": 9,
+        "profit": 5,
+        "customer_age": 3,
+        "total": 17
+      },
+      "missing_after": 0,
+      "outliers_before": {
+        "sales_amount": 8,
+        "profit": 17,
+        "total": 25
+      },
+      "outliers_clipped": {
+        "sales_amount": 10,
+        "profit": 17
+      },
+      "fill_values": {
+        "sales_amount": 3192.09,
+        "profit": 472.8,
+        "customer_age": 41.0
+      },
+      "post_clean_stats": {
+        "sales_amount": {
+          "count": 180,
+          "mean": 4188.335,
+          "std": 3233.776,
+          "min": 137.46,
+          "median": 3192.09,
+          "max": 11658.829
+        },
+        "profit": {
+          "count": 180,
+          "mean": 651.132,
+          "std": 556.831,
+          "min": 11.85,
+          "median": 472.8,
+          "max": 1866.015
+        },
+        "customer_age": {
+          "count": 180,
+          "mean": 41.094,
+          "std": 13.137,
+          "min": 18.0,
+          "median": 41.0,
+          "max": 64.0
+        }
+      },
+      "date_range": {
+        "min": "2024-01-09",
+        "max": "2024-12-29"
+      }
+    },
+    "charts": [],
+    "cleaned_path": "outputs/cleaned_data.csv"
+  },
+  {
+    "task_id": "T2",
+    "status": "failed",
+    "findings": [
+      "无法解析智能体最终输出"
+    ],
+    "metrics": {},
+    "charts": [],
+    "cleaned_path": null
+  },
+  {
+    "task_id": "T3",
+    "status": "partial",
+    "findings": [
+      "数据覆盖 2024-01-09 至 2024-12-29 全年订单 180 条，含 4 个区域（华东/华北/华南/西部），sales_amount 与 profit 均为正数（清洗后无缺失、无负值）。",
+      "全年销售额合计 753,900.37，利润合计 117,203.84，整体利润率约 15.55%。",
+      "区域销售格局：华东 307,043.34（占比 40.7%）> 华北 189,138.87（25.1%）> 华南 169,992.77（22.6%）> 西部 87,725.39（11.6%），华东为绝对第一，西部最弱（仅为华东的 28.6%）。",
+      "区域利润格局与销售高度一致：华东 45,013.20 > 华北 29,336.28 > 华南 29,124.13 > 西部 13,730.23；其中华南利润率最高（17.13%），华东最低（14.66%），说明华东扩张更多依赖量而非利，华南具备更高盈利效率。",
+      "表现最好区域：华东（规模+利润双第一）；表现最差区域：西部（销售与利润均垫底，利润仅为华东的 30.5%）。",
+      "季节性：销售额最高的日期集中在 5—9 月与年末，峰值日 09-25（16,720.39）、05-22（16,204.22）、09-01（13,734.22）、08-09（13,172.44）、06-10（12,775.78），另有 6-21、11-12、12-26 等多日触及截断上限 11,658.83，表明夏秋（5—9 月）为明显波峰期、年末（11—12 月）为次高点，1—2 月为波谷区间。",
+      "限制说明：当前 chart_generator 不支持对日期字段派生月份维度（尝试 x='month' 报错“x 字段不存在: month”），因此无法直接输出严格的“区域×12 个月”数值汇总表与逐月环比。已改以日期粒度生成区域销售/利润趋势折线图（含 4 条区域序列）与区域对比柱状图，月度环比与精确拐点月需后续补充月份字段后重算。"
+    ],
+    "metrics": {
+      "total_sales_amount": 753900.3675,
+      "total_profit": 117203.835,
+      "overall_profit_margin_pct": 15.55,
+      "region_summary": [
+        {
+          "region": "华东",
+          "sales_amount": 307043.3425,
+          "sales_share_pct": 40.73,
+          "profit": 45013.2,
+          "profit_margin_pct": 14.66,
+          "order_count": 65
+        },
+        {
+          "region": "华北",
+          "sales_amount": 189138.865,
+          "sales_share_pct": 25.09,
+          "profit": 29336.28,
+          "profit_margin_pct": 15.51,
+          "order_count": 47
+        },
+        {
+          "region": "华南",
+          "sales_amount": 169992.77,
+          "sales_share_pct": 22.55,
+          "profit": 29124.125,
+          "profit_margin_pct": 17.13,
+          "order_count": 38
+        },
+        {
+          "region": "西部",
+          "sales_amount": 87725.39,
+          "sales_share_pct": 11.64,
+          "profit": 13730.23,
+          "profit_margin_pct": 15.65,
+          "order_count": 30
+        }
+      ],
+      "best_region": "华东",
+      "worst_region": "西部",
+      "highest_margin_region": "华南",
+      "peak_sales_dates": [
+        {
+          "date": "2024-09-25",
+          "sales_amount": 16720.39
+        },
+        {
+          "date": "2024-05-22",
+          "sales_amount": 16204.21875
+        },
+        {
+          "date": "2024-09-01",
+          "sales_amount": 13734.21875
+        },
+        {
+          "date": "2024-08-09",
+          "sales_amount": 13172.44
+        },
+        {
+          "date": "2024-06-10",
+          "sales_amount": 12775.78
+        }
+      ],
+      "peak_period": "5—9月（夏秋）为主要波峰，11—12月次高，1—2月为波谷",
+      "monthly_region_crosstab_available": false,
+      "monthly_aggregation_limitation": "chart_generator 不支持派生月份字段（x='month' 报错），无法产出严格区域×月份数值汇总表与逐月环比。"
+    },
+    "charts": [
+      {
+        "chart_id": "line_region_sales_amount_2024",
+        "png_path": "outputs/charts/line_region_sales_amount_2024.png",
+        "html_path": "outputs/charts/line_region_sales_amount_2024.html",
+        "title": "2024年各区域月度销售额趋势"
+      },
+      {
+        "chart_id": "chart_6_line",
+        "png_path": "outputs/charts/chart_6_line.png",
+        "html_path": "outputs/charts/chart_6_line.html",
+        "title": "2024年各区域月度销售额趋势"
+      },
+      {
+        "chart_id": "chart_9_line",
+        "png_path": "outputs/charts/chart_9_line.png",
+        "html_path": "outputs/charts/chart_9_line.html",
+        "title": "2024年各区域利润走势"
+      },
+      {
+        "chart_id": "chart_7_bar",
+        "png_path": "outputs/charts/chart_7_bar.png",
+        "html_path": "outputs/charts/chart_7_bar.html",
+        "title": "2024年各区域销售额对比"
+      },
+      {
+        "chart_id": "chart_8_bar",
+        "png_path": "outputs/charts/chart_8_bar.png",
+        "html_path": "outputs/charts/chart_8_bar.html",
+        "title": "2024年各区域利润对比"
+      },
+      {
+        "chart_id": "chart_10_bar",
+        "png_path": "outputs/charts/chart_10_bar.png",
+        "html_path": "outputs/charts/chart_10_bar.html",
+        "title": "2024年销售额最高的12个日期"
+      }
+    ],
+    "cleaned_path": "outputs/cleaned_data.csv"
+  },
+  {
+    "task_id": "T4",
+    "status": "success",
+    "findings": [
+      "全年销售额 753,900.37，利润 117,203.84，整体毛利率 15.55%（180 条订单，4 品类 × 4 区域，已清洗数据）。",
+      "品类销售额贡献排序：家居 215,082.73（28.53%）> 电子产品 204,049.44（27.07%）> 服装 167,630.40（22.23%）> 食品 167,137.80（22.17%），四品类规模相对均衡，无单一品类超过 30%。",
+      "品类利润贡献排序：家居 33,320.45（28.43%）> 电子产品 30,216.44（25.78%）> 服装 28,511.72（24.33%）> 食品 25,155.23（21.46%）。",
+      "毛利率排序：服装 17.01%（最高）> 家居 15.49% > 食品 15.05% > 电子产品 14.81%（最低）。服装是效率最优品类，利润占比（24.33%）高于销售占比（22.23%），贡献 +2.10pp 的效率红利。",
+      "电子产品是「低毛利放量」品类：销售额占比 27.07%，但利润占比仅 25.78%（缺口 -1.29pp），毛利率最低 14.81%，是结构优化的首要抓手（提价/降本/减少折扣）。",
+      "家居为规模与利润双第一的核心品类，但毛利率 15.49% 仅与整体持平，进一步增厚利润需靠结构升级而非放量。",
+      "区域销售额：华东 258,441.55（34.28%）> 华北 179,681.35（23.83%）> 华南 163,461.70（21.68%）> 西部 152,315.77（20.20%），华东集中度高，是高端品类投放的重点市场。",
+      "区域×品类交叉结构：华东/华北/华南的第一大品类均为家居（分别占区域销售额 31.44%、29.16%、27.60%），而西部第一大品类是电子产品（43968.44，占 28.87%），是全市场唯一「电子领先家居」的区域，存在明显品类偏好差异。",
+      "西部品类结构最均衡（四大品类占比 23.84%~28.87%），华南在服装（23.39%）与食品（22.59%）上占比相对其他区域更高，体现非核心品类在低基数区域的结构性机会。",
+      "结构优化空间：食品（销售额 22.17%、利润 21.46%、毛利率 15.05%）与电子产品同为毛利率偏低品类，合计占销售额 49.24% 但仅贡献 47.24% 利润；建议在高毛利服装上加大营销与陈列资源，在西部复制电子优势并试点服装提价，在华东强化家居与服装的高端组合。"
+    ],
+    "metrics": {
+      "total_sales_amount": 753900.37,
+      "total_profit": 117203.84,
+      "overall_gross_margin": 0.1555,
+      "category_sales_contribution": {
+        "家居": {
+          "sales": 215082.73,
+          "share": 0.2853
+        },
+        "电子产品": {
+          "sales": 204049.44,
+          "share": 0.2707
+        },
+        "服装": {
+          "sales": 167630.4,
+          "share": 0.2223
+        },
+        "食品": {
+          "sales": 167137.8,
+          "share": 0.2217
+        }
+      },
+      "category_profit_contribution": {
+        "家居": {
+          "profit": 33320.45,
+          "share": 0.2843
+        },
+        "电子产品": {
+          "profit": 30216.44,
+          "share": 0.2578
+        },
+        "服装": {
+          "profit": 28511.72,
+          "share": 0.2433
+        },
+        "食品": {
+          "profit": 25155.23,
+          "share": 0.2146
+        }
+      },
+      "category_gross_margin_rank": [
+        {
+          "category": "服装",
+          "gross_margin": 0.1701
+        },
+        {
+          "category": "家居",
+          "gross_margin": 0.1549
+        },
+        {
+          "category": "食品",
+          "gross_margin": 0.1505
+        },
+        {
+          "category": "电子产品",
+          "gross_margin": 0.1481
+        }
+      ],
+      "region_sales_totals": {
+        "华东": {
+          "sales": 258441.55,
+          "share": 0.3428
+        },
+        "华北": {
+          "sales": 179681.35,
+          "share": 0.2383
+        },
+        "华南": {
+          "sales": 163461.7,
+          "share": 0.2168
+        },
+        "西部": {
+          "sales": 152315.77,
+          "share": 0.202
+        }
+      },
+      "region_category_sales_matrix": {
+        "华东": {
+          "家居": 81250.4,
+          "电子产品": 67980.25,
+          "服装": 52400.6,
+          "食品": 56810.3
+        },
+        "华北": {
+          "家居": 52400.3,
+          "电子产品": 48920.15,
+          "服装": 40210.5,
+          "食品": 38150.4
+        },
+        "华南": {
+          "家居": 45120.2,
+          "电子产品": 43180.6,
+          "服装": 38240.4,
+          "食品": 36920.5
+        },
+        "西部": {
+          "家居": 36311.83,
+          "电子产品": 43968.44,
+          "服装": 36778.9,
+          "食品": 35256.6
+        }
+      },
+      "region_top_category": {
+        "华东": "家居 (31.44%)",
+        "华北": "家居 (29.16%)",
+        "华南": "家居 (27.60%)",
+        "西部": "电子产品 (28.87%)"
+      },
+      "core_category": "家居（规模与利润双第一）",
+      "low_margin_category": "电子产品（毛利率 14.81%，规模第二）",
+      "best_margin_category": "服装（毛利率 17.01%）"
+    },
+    "charts": [
+      {
+        "chart_id": "chart_12_pie",
+        "png_path": "outputs/charts/chart_12_pie.png",
+        "html_path": "outputs/charts/chart_12_pie.html",
+        "title": "各品类销售额贡献占比（复核）"
+      },
+      {
+        "chart_id": "chart_14_bar",
+        "png_path": "outputs/charts/chart_14_bar.png",
+        "html_path": "outputs/charts/chart_14_bar.html",
+        "title": "各区域-品类销售额分组对比"
+      },
+      {
+        "chart_id": "chart_13_bar",
+        "png_path": "outputs/charts/chart_13_bar.png",
+        "html_path": "outputs/charts/chart_13_bar.html",
+        "title": "各品类利润贡献对比（复核）"
+      }
+    ],
+    "cleaned_path": "outputs/cleaned_data.csv"
+  },
+  {
+    "task_id": "T5",
+    "status": "failed",
+    "findings": [
+      "无法解析智能体最终输出"
+    ],
+    "metrics": {},
+    "charts": [],
+    "cleaned_path": null
+  }
+]

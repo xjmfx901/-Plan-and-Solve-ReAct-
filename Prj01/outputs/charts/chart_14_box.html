@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>分区域利润分布箱线图（2024年订单）</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+  body { margin: 16px; font-family: -apple-system, "Microsoft YaHei", sans-serif; }
+  h2 { text-align: center; color: #333; }
+  #main { width: 100%; height: 560px; }
+</style>
+</head>
+<body>
+<h2>分区域利润分布箱线图（2024年订单）</h2>
+<div id="main"></div>
+<script>
+  var chart = echarts.init(document.getElementById('main'));
+  var option = {"title": {"text": "分区域利润分布箱线图（2024年订单）", "left": "center"}, "tooltip": {"trigger": "item"}, "xAxis": {"type": "category", "data": ["华东", "华北", "华南", "西部"], "name": "region"}, "yAxis": {"type": "value", "name": "profit"}, "series": [{"name": "profit", "type": "boxplot", "data": [[11.85, 258.32, 472.8, 907.42, 1866.015], [40.43, 165.935, 472.8, 800.13, 1751.4225], [19.63, 334.32000000000005, 495.375, 1173.2975, 1866.015], [27.4, 184.505, 412.4, 547.9024999999999, 1092.9987499999997]]}]};
+  chart.setOption(option);
+  window.addEventListener('resize', function () { chart.resize(); });
+</script>
+</body>
+</html>

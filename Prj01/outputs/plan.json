@@ -1,0 +1,54 @@
+{
+  "data_summary": "数据文件 data/sample_sales.csv 共 183 行 8 列：order_id（订单号，180 唯一，存在 3 条重复行）、date（object 型日期，跨度覆盖 2024 全年，需转 datetime）、region（华北/华南/华东/华西等 4 个区域）、product_category（服装/电子产品/家居等 4 个品类）、sales_amount（float，缺失 9 个约 4.9%，IQR 异常 8 个）、quantity（int，无缺失）、profit（float，缺失 5 个约 2.7%，IQR 异常 17 个）、customer_age（float，缺失 3 个）。无常量列、无疑似类型错误列。分析前需：删除重复行、按策略填补 sales_amount/profit/customer_age 缺失、date 转日期类型，并对销售额与利润做 IQR 截断或保留标注；随后围绕 2024 年区域销售趋势、品类贡献结构与销售额-利润关系展开。",
+  "tasks": [
+    {
+      "id": "T1",
+      "name": "数据质量诊断与清洗",
+      "goal": "复核缺失、重复、IQR 异常与类型问题；删除 3 条重复订单行，对 sales_amount/profit/customer_age 缺失按策略填补（数值列用中位数填充），将 date 转 datetime，对 sales_amount 与 profit 的 IQR 异常值做截断处理，生成可直接分析的清洗后数据集 outputs/cleaned_data.csv。",
+      "tools": [
+        "data_quality",
+        "data_cleaner"
+      ],
+      "expected_output": "数据质量诊断结论（缺失/重复/异常统计）与清洗后 CSV（行数减少、缺失与异常已处理、date 为日期类型），并给出清洗前后样本量与关键列分布差异说明。"
+    },
+    {
+      "id": "T2",
+      "name": "整体与分区域/分品类描述统计",
+      "goal": "对清洗后数据的 sales_amount、quantity、profit、customer_age 计算描述性统计（均值/中位数/分位数/极值），并按 region 与 product_category 统计销售额、利润、订单数与毛利率（profit/sales_amount）的 Top 值频次与分布，建立区域与品类的基准业绩画像。",
+      "tools": [
+        "data_statistics"
+      ],
+      "expected_output": "数值列描述统计表、4 个区域与 4 个品类的销售额/利润/订单量/毛利率汇总表，明确区域与品类之间的规模与效率差异。"
+    },
+    {
+      "id": "T3",
+      "name": "2024 年各区域销售趋势分析",
+      "goal": "按月份与区域聚合 sales_amount 与 profit，观察 2024 年 1—12 月各区域的销售与利润走势，识别增长/下滑区域、季节性波峰波谷及各区域的趋势差异，并生成区域月度趋势折线图与区域对比柱状图。",
+      "tools": [
+        "data_statistics",
+        "chart_generator"
+      ],
+      "expected_output": "区域×月份销售额与利润汇总表（含环比/趋势描述）、区域月度销售趋势折线图与区域销售对比柱状图（PNG + ECharts HTML），明确指出表现最好与最差的区域及其趋势拐点月份。"
+    },
+    {
+      "id": "T4",
+      "name": "品类贡献结构分析",
+      "goal": "计算各品类销售额与利润的绝对贡献及占比、毛利率水平，并在各区域内分析品类贡献结构，识别高贡献核心品类、低毛利品类与区域品类偏好差异，输出品类贡献饼图与「区域—品类」销售额分组柱状图。",
+      "tools": [
+        "data_statistics",
+        "chart_generator"
+      ],
+      "expected_output": "品类销售额/利润贡献占比表与毛利率排序、区域×品类交叉贡献表、品类贡献占比饼图与区域-品类分组柱状图（PNG + ECharts HTML），明确核心品类与结构优化空间。"
+    },
+    {
+      "id": "T5",
+      "name": "销售额与利润关系及相关性分析",
+      "goal": "计算 sales_amount、profit、quantity、customer_age 之间的 Pearson 与 Spearman 相关系数矩阵，识别强相关对；结合利润与销售额的散点分布与毛利率分布箱线图，判断规模与盈利能力的关系、是否存在利润异常偏低（高销低利）的区域或品类，并生成散点图、箱线图与直方图。",
+      "tools": [
+        "correlation_analysis",
+        "chart_generator"
+      ],
+      "expected_output": "相关系数矩阵与强相关对清单、销售额-利润散点图、分区域/分品类毛利率箱线图与利润分布直方图（PNG + ECharts HTML），给出规模-利润关系结论与高销低利的重点排查对象。"
+    }
+  ]
+}
